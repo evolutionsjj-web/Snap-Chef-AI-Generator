@@ -1,6 +1,6 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
-import { Recipe, UploadType } from "../types";
+import { Recipe, UploadType, DietType } from "../types";
 
 export const detectIngredients = async (images: string[], type: UploadType): Promise<string[]> => {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
@@ -37,27 +37,32 @@ export const detectIngredients = async (images: string[], type: UploadType): Pro
   }
 };
 
-export const generateRecipes = async (ingredients: string[]): Promise<Recipe[]> => {
+export const generateRecipes = async (ingredients: string[], diet: DietType = 'none'): Promise<Recipe[]> => {
   const ai = new GoogleGenAI({ apiKey: process.env.API_KEY! });
   
-  const systemInstruction = `You are a world-class culinary expert and cookbook author. 
+  const dietConstraint = diet !== 'none' 
+    ? `STRICT DIETARY CONSTRAINT: Every suggested recipe MUST strictly follow a ${diet.toUpperCase()} diet. Exclude any variations that violate ${diet} rules.`
+    : "";
+
+  const systemInstruction = `You are a world-class culinary expert. 
 Available ingredients: ${ingredients.join(", ")}.
+${dietConstraint}
 
 Task: Create 3-5 diverse recipes. 
-DIVERSITY RULE: Include at least one simple/quick recipe (like a sandwich, wrap, or salad) and at least two elaborate, gourmet-style meals.
+DIVERSITY RULE: Include at least one simple/quick recipe and at least two elaborate meals.
 
 STRICT COOKING METHOD RULES:
 1. You MUST provide the FULL, EXHAUSTIVE, step-by-step cooking procedure for every recipe. 
-2. NEVER say "Prepare as instructed" or "Follow standard steps". You must write out every single step from preparation, cooking, to plating.
-3. INCLUSIVITY: You MUST mention every ingredient from the 'fullIngredients' list (both detected and missing) inside the instructions. Explain exactly when and how to add the missing items (e.g., "Heat the olive oil [missing ingredient] in a large skillet over medium heat...").
-4. SPICE LEVELS: The 'spiceLevelMild', 'spiceLevelMedium', and 'spiceLevelHot' fields MUST each contain the FULL step-by-step procedure adjusted for that heat level. Do NOT just write a note about the spice; rewrite the full method.
-5. If you cannot provide a full procedure for a recipe, do not suggest it at all.
+2. NEVER say "Prepare as instructed". Write out every single step.
+3. INCLUSIVITY: Explicitly mention every ingredient from the 'fullIngredients' list inside the instructions.
+4. SPICE LEVELS: The 'spiceLevelMild', 'spiceLevelMedium', and 'spiceLevelHot' fields MUST each contain the FULL step-by-step procedure.
 
 Output format: A JSON array of recipe objects.`;
 
+  // Use gemini-3-pro-preview for complex reasoning tasks like multi-constrained recipe generation.
   const response = await ai.models.generateContent({
-    model: 'gemini-3-flash-preview',
-    contents: "Generate 3-5 full-method recipes. Ensure simple options are included alongside gourmet ones.",
+    model: 'gemini-3-pro-preview',
+    contents: "Generate full-method recipes. Ensure they respect my dietary preferences if specified.",
     config: {
       systemInstruction,
       responseMimeType: "application/json",

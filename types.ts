@@ -1,11 +1,19 @@
 
 export type UploadType = 'ingredients' | 'receipt';
 
+export type DietType = 'none' | 'keto' | 'vegan' | 'halal' | 'vegetarian' | 'low-carb';
+
+export interface SubscriptionStatus {
+  lastScanDate: string;
+  count: number;
+  isPremium: boolean;
+}
+
 export interface Recipe {
   id: string;
   name: string;
-  fullIngredients: string[]; // Full list of ingredients with quantities
-  instructions: string; // Full step-by-step cooking procedure
+  fullIngredients: string[];
+  instructions: string;
   missingIngredients: string[];
   cuisineOrigin: string;
   cuisineDescription: string;
@@ -15,11 +23,6 @@ export interface Recipe {
   spiceLevelMedium: string;
   spiceLevelHot: string;
   recipeImageUrl?: string;
-}
-
-export interface ProcessedResult {
-  ingredients: string[];
-  recipes: Recipe[];
 }
 
 export enum SpiceLevel {
