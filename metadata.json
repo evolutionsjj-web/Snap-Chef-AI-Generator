@@ -1,0 +1,7 @@
+{
+  "name": "SnapChef AI Recipe Generator",
+  "description": "An AI-powered recipe assistant that transforms photos of ingredients or receipts into personalized, delicious recipe suggestions.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
